@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Pharmacy.Database;
+using Microsoft.EntityFrameworkCore;
 
 namespace Pharmacy
 {
@@ -6,16 +8,25 @@ namespace Pharmacy
     [Route("[controller]")]
     public class MedicationController : ControllerBase
     {
-        [HttpGet]
-        public IActionResult Get()
+        private readonly PharmacyDbContext _context;
+
+        public MedicationController(PharmacyDbContext context)
         {
-            return Ok(MedicationData.Medications);
+            _context = context;
         }
-        [HttpGet("{id}")]
-        public IActionResult GetById(int id)
+
+        [HttpGet]
+        public async Task<IActionResult> Get()
         {
-            var medication = MedicationData.Medications
-                .FirstOrDefault(m => m.Id == id);
+            var medications = await _context.Medication.ToListAsync();
+            return Ok(medications);
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetById(int id)
+        {
+            var medication = await _context.Medication
+                .FirstOrDefaultAsync(m => m.Id == id);
 
             if (medication == null)
             {
@@ -25,5 +36,4 @@ namespace Pharmacy
             return Ok(medication);
         }
     }
-
 }
